@@ -1,0 +1,2 @@
+goindex.eu.org
+*.goindex.eu.org

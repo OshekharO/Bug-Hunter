@@ -1,5 +1,6 @@
 """WebProbe CLI entry point."""
 import argparse
+import os
 import sys
 from urllib.parse import urlparse
 
@@ -84,7 +85,13 @@ def run():
 
         data = {"targets": results, "summary": summary}
         if args.json_path or args.html_path:
-            reporter.generate_report(data, json_path=args.json_path, html_path=args.html_path)
+            jp = args.json_path
+            hp = args.html_path
+            if jp and not os.path.dirname(jp):
+                jp = os.path.join(OUTPUT_DIR, jp)
+            if hp and not os.path.dirname(hp):
+                hp = os.path.join(OUTPUT_DIR, hp)
+            reporter.generate_report(data, json_path=jp, html_path=hp)
         else:
             reporter.generate_report(data)
         print("\n[+] Bulk assessment completed!")
@@ -174,7 +181,13 @@ def run():
             print("[+] No OpenAPI/Swagger spec found")
 
     if args.json_path or args.html_path:
-        reporter.generate_report(data, json_path=args.json_path, html_path=args.html_path)
+        jp = args.json_path
+        hp = args.html_path
+        if jp and not os.path.dirname(jp):
+            jp = os.path.join(OUTPUT_DIR, jp)
+        if hp and not os.path.dirname(hp):
+            hp = os.path.join(OUTPUT_DIR, hp)
+        reporter.generate_report(data, json_path=jp, html_path=hp)
     else:
         reporter.generate_report(data)
 

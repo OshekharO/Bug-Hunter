@@ -16,6 +16,17 @@ SENSITIVE_PATHS = [
     "/admin", "/administrator", "/dashboard", "/backup", "/config",
     "/.env", "/debug", "/internal", "/private", "/swagger",
     "/openapi.json", "/graphql", "/api/docs", "/actuator",
+    "/phpmyadmin", "/phpMyAdmin", "/wp-admin", "/wp-login",
+    "/manager", "/console", "/jenkins", "/jmx-console", "/web-console",
+    "/.git", "/.svn", "/.hg", "/.htaccess", "/.htpasswd",
+    "/server-status", "/server-info", "/.well-known",
+]
+SENSITIVE_EXTENSIONS = [
+    ".bak", ".old", ".orig", ".tmp", ".temp", ".save",
+    ".log", ".sql", ".zip", ".tar", ".tar.gz", ".tgz", ".gz", ".7z",
+    ".config", ".env", ".ini", ".yml", ".yaml", ".json", ".xml",
+    ".htpasswd", ".passwd", ".pem", ".key", ".crt", ".cer",
+    ".db", ".sqlite", ".sqlite3", ".mdb", ".dbf",
 ]
 
 
@@ -38,7 +49,16 @@ def analyze_endpoint(url):
         if key in XSS_PARAMETERS:
             findings["xss_candidates"].append(key)
     path = parsed.path.lower()
-    findings["sensitive_endpoint"] = any(item in path for item in SENSITIVE_PATHS)
+    matched_sensitive = []
+    for item in SENSITIVE_PATHS:
+        if item.lower() in path:
+            matched_sensitive.append(item)
+    # Sensitive file extensions in the path (exposed backup/config/source files)
+    for ext in SENSITIVE_EXTENSIONS:
+        if path.endswith(ext.lower()):
+            matched_sensitive.append(ext)
+    findings["sensitive_endpoint"] = bool(matched_sensitive)
+    findings["sensitive_matched"] = matched_sensitive
     findings["api_endpoint"] = (
         path.startswith("/api/")
         or "/graphql" in path
